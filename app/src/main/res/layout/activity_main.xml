@@ -5,7 +5,42 @@
     android:paddingTop="@dimen/activity_vertical_margin"
     android:paddingBottom="@dimen/activity_vertical_margin" tools:context=".MainActivity">
 
-    <TextView android:text="@string/hello_world" android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="?android:attr/textAppearanceLarge"
+        android:id="@+id/txtKnowYourZoneTitle"
+        android:layout_alignParentTop="true"
+        android:layout_centerHorizontal="true"
+        android:text="@string/txtKnowYourZoneTitleValue" />
 
+    <Button
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/btnCaptionKnowYourZone"
+        android:id="@+id/btnGetZone"
+        android:layout_below="@+id/txtKnowYourZoneTitle"
+        android:layout_centerHorizontal="true" />
+
+    <TextView
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="?android:attr/textAppearanceLarge"
+        android:id="@+id/txtZoneLetter"
+        android:layout_below="@+id/btnGetZone"
+        android:layout_centerHorizontal="true"
+        android:textStyle="bold"
+        android:text="A"
+        android:gravity="center_horizontal" />
+
+    <EditText
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textMultiLine"
+        android:ems="10"
+        android:id="@+id/txtOtherZoneData"
+        android:layout_below="@+id/txtZoneLetter"
+        android:layout_centerHorizontal="true"
+        android:editable="false"
+        android:hint="@string/hintZoneData" />
 </RelativeLayout>
