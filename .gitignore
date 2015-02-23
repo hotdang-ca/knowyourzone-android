@@ -1,0 +1,12 @@
+.DS_Store
+.idea
+*.iml
+
+# /
+/.gradle
+/local.properties
+
+# /.idea/
+/.idea/workspace.xml
+
+build/
