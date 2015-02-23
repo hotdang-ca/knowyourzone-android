@@ -1,15 +1,19 @@
 package winnipeg.ca.knowyourzone;
 
 import android.content.Context;
+import android.content.Intent;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
 import android.support.v7.app.ActionBarActivity;
 import android.util.Log;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -35,17 +39,76 @@ public class MainActivity extends ActionBarActivity {
         initUi();
     }
 
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        // i'll make a fancy menu later, for settings.
+        // TODO: another view for setting options, and a menu item to get to those options
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        // Handle item selection
+        switch (item.getItemId()) {
+            // our settings button as defined in menu/activity_main.xml
+            case R.id.action_refresh:
+                // refresh
+                searchForZone();
+                return true;
+            case R.id.action_share:
+                // share
+                shareResult();
+                return true;
+            default:
+                return super.onOptionsItemSelected(item);
+        }
+    }
+
+    public void shareResult() {
+        TextView txtZoneLetter = (TextView) findViewById(R.id.txtZoneLetter);
+        String zoneString = txtZoneLetter.getText().toString();
+        if (zoneString.length() > 0) {
+            // we have a valid zone letter
+            Intent sendIntent = new Intent();
+            sendIntent.setAction(Intent.ACTION_SEND);
+            sendIntent.putExtra(Intent.EXTRA_TEXT, "I found my Winnipeg Snow Zone Letter: " + zoneString);
+            sendIntent.setType("text/plain");
+            startActivity(sendIntent);
+        } else {
+            Toast.makeText(getApplicationContext(), "No valid zone letter found yet.", Toast.LENGTH_LONG).show();
+            Log.e("App", "No valid zone letter found yet.");
+        }
+    }
+    public void searchForZone() {
+        // reset UI
+        TextView txtZoneLetter = (TextView) findViewById(R.id.txtZoneLetter);
+        EditText txtOtherZoneData = (EditText) findViewById(R.id.txtOtherZoneData);
+        txtZoneLetter.setText("");
+        txtOtherZoneData.setText("");
+
+        ProgressBar progressBar = (ProgressBar) findViewById(R.id.progressBar);
+        progressBar.setVisibility(View.VISIBLE);
+        Button btnTap = (Button) findViewById(R.id.btnGetZone);
+        btnTap.setVisibility(View.GONE);
+
+        LocationManager locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        LocationListener locationListener = new ZoneLocationListener();
+        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5000, 10, locationListener);
+    }
+
     public void initUi() {
         // set up button
         final Button btnGetZone = (Button)findViewById(R.id.btnGetZone);
         btnGetZone.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                LocationManager locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-                LocationListener locationListener = new ZoneLocationListener();
-                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5000, 10, locationListener);
+                searchForZone();
             }
         });
+
+        ProgressBar progressBar = (ProgressBar) findViewById(R.id.progressBar);
+        progressBar.setVisibility(View.GONE);
         // set up text field to receive data
     }
 
@@ -61,6 +124,8 @@ public class MainActivity extends ActionBarActivity {
         StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {
             @Override
             public void onResponse(String response) {
+                ProgressBar progressBar = (ProgressBar) findViewById(R.id.progressBar);
+                progressBar.setVisibility(View.GONE);
                 populateFieldsWithJsonString(response);
             }
         }, new Response.ErrorListener() {
@@ -98,7 +163,25 @@ public class MainActivity extends ActionBarActivity {
             }
 
             // also, other zone data
-            displayOtherZoneData(jsonString);
+            String otherData = "";
+
+            otherData = "Electoral Ward:\n  "
+                    + zone.get("electoralZone").toString()
+                    + "\n\n"
+                    + "Waste Collection:\n  "
+                    + zone.get("garbageDay").toString()
+                    + "\n\n"
+                    + "Councillor Contact:\n  "
+                    + zone.get("councillor").toString()
+                    + "\n  "
+                    + zone.get("councillorLink").toString()
+                    + "\n\n"
+                    + "Parking Zone:\n  "
+                    + zone.get("parkingZone").toString()
+                    + "\n\n"
+                    + "Insect Management Zone:\n  "
+                    + zone.get("insectMgmt").toString();
+            displayOtherZoneData(otherData);
 
         } catch (JSONException e) {
             Log.e("App", "Error parsing json.");
@@ -108,7 +191,7 @@ public class MainActivity extends ActionBarActivity {
     private class ZoneLocationListener implements LocationListener {
         @Override
         public void onLocationChanged(Location loc) {
-            Toast.makeText(getApplicationContext(), "Location changed", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getApplicationContext(), "Location Found!", Toast.LENGTH_SHORT).show();
 
             String longitude = String.valueOf(loc.getLongitude());
             String latitude = String.valueOf(loc.getLatitude());

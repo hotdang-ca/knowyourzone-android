@@ -2,10 +2,9 @@
 <resources>
 
     <string name="app_name">KnowYourZone</string>
-    <string name="hello_world">Hello world!</string>
     <string name="action_settings">Settings</string>
-    <string name="txtKnowYourZoneTitleValue">Large Text</string>
-    <string name="btnCaptionKnowYourZone">Know Your Zone</string>
+    <string name="txtKnowYourZoneTitleValue">Your Snow Zone is:</string>
+    <string name="btnCaptionKnowYourZone">Tap here to\nKnow Your Zone</string>
     <string name="hintZoneData">Other zone data will display here</string>
-
+    <string name="menu_action_refresh">Refresh</string>
 </resources>

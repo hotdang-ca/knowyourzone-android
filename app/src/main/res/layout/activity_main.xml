@@ -20,7 +20,11 @@
         android:text="@string/btnCaptionKnowYourZone"
         android:id="@+id/btnGetZone"
         android:layout_below="@+id/txtKnowYourZoneTitle"
-        android:layout_centerHorizontal="true" />
+        android:layout_centerHorizontal="true"
+        android:background="#ff23211d"
+        android:textColor="#ffffffff"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp" />
 
     <TextView
         android:layout_width="fill_parent"
@@ -30,17 +34,30 @@
         android:layout_below="@+id/btnGetZone"
         android:layout_centerHorizontal="true"
         android:textStyle="bold"
-        android:text="A"
-        android:gravity="center_horizontal" />
+        android:gravity="center_horizontal"
+        android:textSize="72sp" />
 
     <EditText
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
         android:inputType="textMultiLine"
         android:ems="10"
+        android:linksClickable="true"
+        android:autoLink="phone|web|email"
         android:id="@+id/txtOtherZoneData"
         android:layout_below="@+id/txtZoneLetter"
         android:layout_centerHorizontal="true"
         android:editable="false"
-        android:hint="@string/hintZoneData" />
+        android:hint="@string/hintZoneData"
+        android:textIsSelectable="true" />
+
+    <ProgressBar
+        style="?android:attr/progressBarStyleLarge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:id="@+id/progressBar"
+        android:layout_below="@+id/btnGetZone"
+        android:layout_centerHorizontal="true"
+        android:indeterminateOnly="true"
+        android:indeterminate="true" />
 </RelativeLayout>
