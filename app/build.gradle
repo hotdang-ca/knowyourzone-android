@@ -24,14 +24,14 @@ android {
             storePassword '72f314ca'
         }
     }
-    compileSdkVersion 21
+    compileSdkVersion 23
     buildToolsVersion "21.1.2"
     defaultConfig {
         applicationId 'ca.hotdang.knowyourzone'
         minSdkVersion 16
-        versionCode 3
-        versionName "0.1.2"
         targetSdkVersion 23
+        versionCode 5
+        versionName "0.1.4"
     }
     buildTypes {
         release {
