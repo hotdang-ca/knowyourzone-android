@@ -1,15 +1,37 @@
+buildscript {
+    repositories {
+        maven { url 'https://maven.fabric.io/public' }
+    }
+
+    dependencies {
+        classpath 'io.fabric.tools:gradle:1.+'
+    }
+}
 apply plugin: 'com.android.application'
+apply plugin: 'io.fabric'
+
+repositories {
+    maven { url 'https://maven.fabric.io/public' }
+}
+
 
 android {
+    signingConfigs {
+        config {
+            keyAlias 'knowyourzone'
+            keyPassword '72F314ca!'
+            storeFile file('./keys/knowyourzone.jks')
+            storePassword '72f314ca'
+        }
+    }
     compileSdkVersion 21
     buildToolsVersion "21.1.2"
-
     defaultConfig {
-        applicationId "winnipeg.ca.knowyourzone"
-        minSdkVersion 14
-        targetSdkVersion 21
-        versionCode 1
-        versionName "1.0"
+        applicationId 'ca.hotdang.knowyourzone'
+        minSdkVersion 16
+        targetSdkVersion 22
+        versionCode 3
+        versionName "0.1.2"
     }
     buildTypes {
         release {
@@ -17,10 +39,15 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+    productFlavors {
+    }
 }
 
 dependencies {
     compile fileTree(dir: 'libs', include: ['*.jar'])
     compile 'com.android.support:appcompat-v7:21.0.3'
     compile 'com.mcxiaoke.volley:library:1.0.10'
+    compile('com.crashlytics.sdk.android:crashlytics:2.5.3@aar') {
+        transitive = true;
+    }
 }
