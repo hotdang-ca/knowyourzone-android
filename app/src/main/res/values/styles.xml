@@ -1,7 +1,9 @@
 <resources>
     <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
-        <item name="colorPrimary">@color/knowyourzoneblue</item>
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimaryDark">@color/knowyourzoneblue</item>
+        <item name="colorPrimary">@color/abc_primary_text_material_dark</item>
+        <item name="android:foreground">?android:windowContentOverlay</item>
     </style>
 
 </resources>
