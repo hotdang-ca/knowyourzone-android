@@ -2,7 +2,8 @@
     xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".MainActivity"
-    android:background="#135684">
+    android:background="@drawable/background"
+    android:id="@+id/main_activity_root">
 
     <android.support.v7.widget.Toolbar
         xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -14,296 +15,393 @@
         >
 
     </android.support.v7.widget.Toolbar>
-    <TextView
+
+    <RelativeLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textAppearance="?android:attr/textAppearanceLarge"
-        tools:text="380 Brazier Street"
-        android:id="@+id/addressTextView"
-        android:layout_centerHorizontal="true"
-        android:textColor="#ffffff"
-        android:layout_below="@+id/toolbar" />
+        android:layout_below="@+id/toolbar"
+        android:layout_margin="16dp"
+        android:id="@+id/layout_container">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textAppearance="?android:attr/textAppearanceSmall"
-        tools:text="ELMWOOD"
-        android:id="@+id/communityTextField"
-        android:layout_below="@+id/addressTextView"
-        android:layout_centerHorizontal="true"
-        android:textColor="#ffffff" />
+        <!-- inside is the know your zone stuff -->
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:id="@+id/zone_layout"
+            android:gravity="center_horizontal"
+            android:visibility="visible"
+            android:layout_marginTop="16dp">
 
-    <Button
-        style="?android:attr/buttonStyleSmall"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:id="@+id/infoButton"
-        android:background="@android:drawable/ic_menu_info_details"
-        android:layout_alignBaseline="@+id/zoneLetterTextView"
-        android:layout_alignBottom="@+id/zoneLetterTextView"
-        android:layout_toRightOf="@+id/communityTextField"
-        android:layout_toEndOf="@+id/communityTextField" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?android:attr/textAppearanceLarge"
+                tools:text="380 Brazier Street"
+                android:id="@+id/addressTextView"
+                android:layout_centerHorizontal="true"
+                android:textColor="#ffffff"
+                />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textAppearance="?android:attr/textAppearanceLarge"
-        tools:text="D"
-        android:id="@+id/zoneLetterTextView"
-        android:layout_below="@+id/communityTextField"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="12dp"
-        android:textSize="96dp"
-        android:layout_marginBottom="12dp"
-        android:textColor="#ffffff" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                tools:text="ELMWOOD"
+                android:id="@+id/communityTextField"
+                android:layout_below="@+id/addressTextView"
+                android:layout_centerHorizontal="true"
+                android:textColor="#ffffff" />
 
-    <ScrollView
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:id="@+id/scrollView"
-        android:layout_below="@+id/zoneLetterTextView"
-        android:layout_above="@+id/parkingBanTextView"
-        android:layout_marginBottom="12dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:text="Your Snow Zone Is..."
+                android:id="@+id/yourSnowZoneIsLabel"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="-16dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?android:attr/textAppearanceLarge"
+                tools:text="D"
+                android:id="@+id/zoneLetterTextView"
+                android:layout_below="@+id/communityTextField"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="12dp"
+                android:textSize="120dp"
+                android:layout_marginBottom="12dp"
+                android:textColor="#ffffff"
+                android:textAlignment="center" />
+
+            <ProgressBar
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/progressBar"
+                android:indeterminate="true"
+                android:layout_alignParentBottom="true"
+                android:layout_alignParentLeft="true"
+                android:layout_alignParentStart="true"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_horizontal">
+
+                <Button
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Details..."
+                    android:id="@+id/detailsButton"
+                    android:onClick="onCardClick" />
+
+                <Button
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Refine..."
+                    android:id="@+id/refineButton"
+                    android:onClick="onRefineClick" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- /KnowYourZone stuff -->
+
+        <!-- inside are the details -->
 
         <LinearLayout
             android:orientation="vertical"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:id="@+id/details_layout"
+            android:gravity="center_horizontal"
+            android:visibility="gone"
+            android:layout_marginTop="16dp"
+            android:background="#50000000"
+            android:padding="8dp">
 
-            <LinearLayout
-                android:orientation="horizontal"
+            <ScrollView
                 android:layout_width="fill_parent"
                 android:layout_height="wrap_content"
-                android:layout_below="@+id/zoneLetterTextView"
-                android:gravity="fill_horizontal"
-                android:id="@+id/wasteLayout">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:text="Waste Collection Day:"
-                    android:id="@+id/textView6"
-                    android:layout_weight="1"
-                    android:gravity="right"
-                    android:layout_marginRight="6dp"
-                    android:layout_column="0"
-                    android:textColor="#ffffff"
-                    android:textStyle="bold" />
+                android:id="@+id/scrollView"
+                android:layout_marginBottom="12dp"
+                android:clickable="false"
+                android:layout_marginTop="12dp">
 
                 <LinearLayout
                     android:orientation="vertical"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        tools:text="Monday A"
-                        android:id="@+id/wasteCollectionDayTextView"
-                        android:layout_weight="1"
-                        android:layout_marginLeft="6dp"
-                        android:layout_column="1"
-                        android:textColor="#ffffff" />
-
-                    <LinearLayout
-                        android:orientation="vertical"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="?android:attr/textAppearanceSmall"
-                            tools:text="Back lane if present; else Front Street"
-                            android:id="@+id/wasteCollectionLocationTextView"
-                            android:layout_weight="1"
-                            android:layout_marginLeft="6dp"
-                            android:layout_column="1"
-                            android:textColor="#ffffff" />
-                    </LinearLayout>
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:orientation="horizontal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="fill_horizontal"
-                android:id="@+id/electoralLayout"
-                android:layout_below="@+id/wasteLayout">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:text="Electoral Ward:"
-                    android:id="@+id/electoralWardLabelTextView"
-                    android:layout_weight="1"
-                    android:layout_marginRight="6dp"
-                    android:textColor="#ffffff"
-                    android:gravity="right"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:orientation="vertical"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
+                    android:layout_width="match_parent"
                     android:layout_height="match_parent">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        tools:text="POINT DOUGLAS"
-                        android:id="@+id/electoralWardNameTextView"
-                        android:layout_weight="1"
-                        android:layout_marginLeft="6dp"
-                        android:textColor="#ffffff" />
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:orientation="horizontal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/electoralLayout"
-                android:gravity="fill_horizontal"
-                android:id="@+id/councellorLayout" >
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:text="Councillor:"
-                    android:id="@+id/councellorLabelTextView"
-                    android:layout_weight="1"
-                    android:gravity="right"
-                    android:layout_marginRight="6dp"
-                    android:textColor="#ffffff"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:orientation="vertical"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        tools:text="Mike Pagtakhan"
-                        android:id="@+id/councellorNameTextView"
-                        android:textColor="#ffffff"
-                        android:layout_marginLeft="6dp" />
-
-                    <Button
-                        style="@android:style/Widget.Button.Small"
+                    <LinearLayout
+                        android:orientation="horizontal"
                         android:layout_width="fill_parent"
-                        android:layout_height="26dp"
-                        tools:text="Phone Number"
-                        android:id="@+id/phoneNumberButton"
-                        android:textSize="11sp"
-                        android:singleLine="true" />
-
-                    <Button
-                        style="@android:style/Widget.Button.Small"
-                        android:layout_width="fill_parent"
-                        android:layout_height="26dp"
-                        android:id="@+id/websiteButton"
-                        android:textSize="11sp"
-                        android:singleLine="true"
-                        tools:text="Web Site" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:orientation="horizontal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/councellorLayout"
-                android:gravity="fill_horizontal"
-                android:id="@+id/zoningLayout" >
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:text="Zoning:"
-                    android:id="@+id/zoningLabelTextView"
-                    android:layout_weight="1"
-                    android:gravity="right"
-                    android:layout_marginRight="6dp"
-                    android:textColor="#ffffff"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:orientation="vertical"
-                    android:layout_width="1dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1">
-
-                    <TextView
-                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        tools:text="P1-D3"
-                        android:id="@+id/zoningTextView"
-                        android:layout_weight="1"
-                        android:layout_marginLeft="6dp"
-                        android:textColor="#ffffff" />
-                </LinearLayout>
+                        android:layout_below="@+id/zoneLetterTextView"
+                        android:gravity="fill_horizontal"
+                        android:id="@+id/wasteLayout">
 
-            </LinearLayout>
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?android:attr/textAppearanceSmall"
+                            android:text="Waste Collection Day:"
+                            android:id="@+id/textView6"
+                            android:layout_weight="1"
+                            android:gravity="right"
+                            android:layout_marginRight="6dp"
+                            android:layout_column="0"
+                            android:textColor="#ffffff"
+                            android:textStyle="bold" />
 
-            <LinearLayout
-                android:orientation="horizontal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/zoningLayout"
-                android:gravity="fill_horizontal"
-                android:id="@+id/parkingLayout" >
+                        <LinearLayout
+                            android:orientation="vertical"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1">
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:text="Parking Zone:"
-                    android:id="@+id/parkingZoneLabelTextView"
-                    android:layout_weight="1"
-                    android:gravity="right"
-                    android:layout_marginRight="6dp"
-                    android:textColor="#ffffff"
-                    android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="?android:attr/textAppearanceSmall"
+                                tools:text="Monday A"
+                                android:id="@+id/wasteCollectionDayTextView"
+                                android:layout_weight="1"
+                                android:layout_marginLeft="6dp"
+                                android:layout_column="1"
+                                android:textColor="#ffffff" />
 
-                <LinearLayout
-                    android:orientation="vertical"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1">
+                            <LinearLayout
+                                android:orientation="vertical"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="?android:attr/textAppearanceSmall"
+                                    tools:text="Back lane if present; else Front Street"
+                                    android:id="@+id/wasteCollectionLocationTextView"
+                                    android:layout_weight="1"
+                                    android:layout_marginLeft="6dp"
+                                    android:layout_column="1"
+                                    android:textColor="#ffffff" />
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:orientation="horizontal"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        tools:text="West Exchange"
-                        android:id="@+id/parkingZoneTextView"
-                        android:layout_marginLeft="6dp"
-                        android:textColor="#ffffff" />
-                </LinearLayout>
+                        android:gravity="fill_horizontal"
+                        android:id="@+id/electoralLayout"
+                        android:layout_below="@+id/wasteLayout">
 
-            </LinearLayout>
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?android:attr/textAppearanceSmall"
+                            android:text="Electoral Ward:"
+                            android:id="@+id/electoralWardLabelTextView"
+                            android:layout_weight="1"
+                            android:layout_marginRight="6dp"
+                            android:textColor="#ffffff"
+                            android:gravity="right"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:orientation="vertical"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_height="match_parent">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="?android:attr/textAppearanceSmall"
+                                tools:text="POINT DOUGLAS"
+                                android:id="@+id/electoralWardNameTextView"
+                                android:layout_weight="1"
+                                android:layout_marginLeft="6dp"
+                                android:textColor="#ffffff" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:orientation="horizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/electoralLayout"
+                        android:gravity="fill_horizontal"
+                        android:id="@+id/councellorLayout" >
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?android:attr/textAppearanceSmall"
+                            android:text="Councillor:"
+                            android:id="@+id/councellorLabelTextView"
+                            android:layout_weight="1"
+                            android:gravity="right"
+                            android:layout_marginRight="6dp"
+                            android:textColor="#ffffff"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:orientation="vertical"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="?android:attr/textAppearanceSmall"
+                                tools:text="Mike Pagtakhan"
+                                android:id="@+id/councellorNameTextView"
+                                android:textColor="#ffffff"
+                                android:layout_marginLeft="6dp" />
+
+                            <Button
+                                style="@android:style/Widget.Button.Small"
+                                android:layout_width="fill_parent"
+                                android:layout_height="26dp"
+                                tools:text="Phone Number"
+                                android:id="@+id/phoneNumberButton"
+                                android:textSize="11sp"
+                                android:singleLine="true" />
+
+                            <Button
+                                style="@android:style/Widget.Button.Small"
+                                android:layout_width="fill_parent"
+                                android:layout_height="26dp"
+                                android:id="@+id/websiteButton"
+                                android:textSize="11sp"
+                                android:singleLine="true"
+                                tools:text="Web Site" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:orientation="horizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/councellorLayout"
+                        android:gravity="fill_horizontal"
+                        android:id="@+id/zoningLayout" >
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?android:attr/textAppearanceSmall"
+                            android:text="Zoning:"
+                            android:id="@+id/zoningLabelTextView"
+                            android:layout_weight="1"
+                            android:gravity="right"
+                            android:layout_marginRight="6dp"
+                            android:textColor="#ffffff"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:orientation="vertical"
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="?android:attr/textAppearanceSmall"
+                                tools:text="P1-D3"
+                                android:id="@+id/zoningTextView"
+                                android:layout_weight="1"
+                                android:layout_marginLeft="6dp"
+                                android:textColor="#ffffff" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:orientation="horizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/zoningLayout"
+                        android:gravity="fill_horizontal"
+                        android:id="@+id/parkingLayout" >
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?android:attr/textAppearanceSmall"
+                            android:text="Parking Zone:"
+                            android:id="@+id/parkingZoneLabelTextView"
+                            android:layout_weight="1"
+                            android:gravity="right"
+                            android:layout_marginRight="6dp"
+                            android:textColor="#ffffff"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:orientation="vertical"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="?android:attr/textAppearanceSmall"
+                                tools:text="West Exchange"
+                                android:id="@+id/parkingZoneTextView"
+                                android:layout_marginLeft="6dp"
+                                android:textColor="#ffffff" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <Button
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Back"
+                    android:id="@+id/button"
+                    android:onClick="onCardClick"
+                    android:layout_alignTop="@+id/infoButton"
+                    android:layout_centerHorizontal="true" />
+
+                <Button
+                style="?android:attr/buttonStyleSmall"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:id="@+id/infoButton"
+                android:background="@android:drawable/ic_menu_info_details"
+                    android:layout_centerVertical="true"
+                    android:layout_alignParentRight="true"
+                    android:layout_alignParentEnd="true" />
+            </RelativeLayout>
+
         </LinearLayout>
-    </ScrollView>
+        <!-- /details -->
+
+    </RelativeLayout>
 
     <TextView
         android:layout_width="match_parent"
@@ -315,16 +413,9 @@
         android:layout_centerHorizontal="true"
         android:gravity="center_horizontal"
         android:textSize="16dp"
-        android:background="#1e000000"
-        android:textColor="#ffffff"
-        android:padding="6dp" />
-
-    <ProgressBar
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:id="@+id/progressBar"
-        android:layout_below="@+id/communityTextField"
-        android:layout_centerHorizontal="true"
-        android:indeterminate="true" />
+        android:background="#d1e2ff"
+        android:textColor="#000000"
+        android:padding="6dp"
+        android:layout_marginBottom="6dp" />
 
 </RelativeLayout>
