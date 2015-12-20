@@ -20,6 +20,7 @@ public class SnowZone implements Serializable {
     public String electoralWard;
     public String pickupLocation;
     public String garbageDay;
+    public String plowSchedule;
 
 
     public SnowZone(JSONObject snowZoneJsonObject) {
@@ -89,6 +90,11 @@ public class SnowZone implements Serializable {
             this.parkingZone = "";
         }
 
+        try {
+            this.plowSchedule = snowZoneJsonObject.getString("plowSchedule");
+        } catch (JSONException e) {
+            this.plowSchedule = "";
+        }
     }
 
     public String zoningInfo() {

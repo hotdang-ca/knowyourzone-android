@@ -18,6 +18,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -98,7 +99,6 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
-
     public void onCardClick(View view) {
         flipCard();
     }
@@ -139,7 +139,7 @@ public class MainActivity extends AppCompatActivity {
         editor.commit();
     }
 
-    private String getStoredUID() {
+    public String getStoredUID() {
         SharedPreferences sharedPref = MainActivity.this.getPreferences(Context.MODE_PRIVATE);
         String storedUid = sharedPref.getString(PREF_TAG_UID,null);
         if (storedUid == null) {
@@ -386,7 +386,6 @@ public class MainActivity extends AppCompatActivity {
             banText = result.getString(CURRENT_BAN);
 
             if (banText != null) {
-
                 parkingBanTextView.setText(banText);
             }
         } catch (JSONException e) {
@@ -455,6 +454,8 @@ public class MainActivity extends AppCompatActivity {
         TextView parkingTextView = (TextView) findViewById(R.id.parkingZoneTextView);
         TextView electoralWardTextView = (TextView) findViewById(R.id.electoralWardNameTextView);
         TextView councellorNameTextView = (TextView) findViewById(R.id.councellorNameTextView);
+        TextView plowScheduleTextView = (TextView) findViewById(R.id.plowScheduleTextView);
+
         Button councillorPhoneButton = (Button)findViewById(R.id.phoneNumberButton);
         Button councillorUrlButton = (Button) findViewById(R.id.websiteButton);
 
@@ -464,7 +465,7 @@ public class MainActivity extends AppCompatActivity {
             displayZoneLetter(snowZone);
             addressTextView.setText("");
             communityTextView.setText("");
-
+            plowScheduleTextView.setText("");
             wasteDayTextView.setText("");
             wasteLocationTextView.setText("");
             electoralWardTextView.setText("");
@@ -486,7 +487,7 @@ public class MainActivity extends AppCompatActivity {
             councillorPhoneButton.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    String uri = "tel:+1" + zone.councellorPhone.trim() ;
+                    String uri = "tel:+1" + zone.councellorPhone.trim();
                     Intent intent = new Intent(Intent.ACTION_DIAL);
                     intent.setData(Uri.parse(uri));
                     startActivity(intent);
@@ -506,6 +507,27 @@ public class MainActivity extends AppCompatActivity {
 
             zoningTextView.setText(zone.zoningInfo());
             parkingTextView.setText(zone.parkingZone);
+
+            if (zone.snowZoneLetter.length() > 10) {
+                // it's not quite a zone, lets get rid of the margin
+                LinearLayout.LayoutParams p = (LinearLayout.LayoutParams)plowScheduleTextView.getLayoutParams();
+                p.topMargin = 0;
+                plowScheduleTextView.setLayoutParams(p);
+            } else {
+                // it's a zone. Do it the margin
+                LinearLayout.LayoutParams p = (LinearLayout.LayoutParams)plowScheduleTextView.getLayoutParams();
+                p.topMargin = -32;
+                plowScheduleTextView.setLayoutParams(p);
+            }
+
+            if (zone.plowSchedule.length() > 1) {
+                plowScheduleTextView.setText(zone.plowSchedule);
+                plowScheduleTextView.setVisibility(View.VISIBLE);
+            } else {
+                plowScheduleTextView.setText("");
+                plowScheduleTextView.setVisibility(View.GONE);
+            }
+
         }
     }
 
