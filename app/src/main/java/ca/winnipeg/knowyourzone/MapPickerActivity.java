@@ -1,8 +1,8 @@
 package ca.winnipeg.knowyourzone;
 
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
+import android.location.Address;
+import android.location.Geocoder;
 import android.location.Location;
 import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
@@ -13,13 +13,6 @@ import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
-import com.android.volley.Request;
-import com.android.volley.RequestQueue;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
-import com.google.android.gms.common.api.GoogleApiClient;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
@@ -28,20 +21,15 @@ import com.google.android.gms.maps.model.CameraPosition;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import java.util.UUID;
-
-import ca.winnipeg.knowyourzone.classes.SnowZone;
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
 
 public class MapPickerActivity extends AppCompatActivity implements OnMapReadyCallback, GoogleMap.OnMapClickListener {
 
     private GoogleMap mMap; // Might be null if Google Play services APK is not available.
-    private GoogleApiClient mGoogleApiClient;
     private LatLng mLastLatLng;
-    private SnowZone snowZone;
+    private Geocoder mGeocoder;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,16 +39,6 @@ public class MapPickerActivity extends AppCompatActivity implements OnMapReadyCa
         Toolbar toolbar = (Toolbar)findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayShowHomeEnabled(true);
-
-        /*
-        mGoogleApiClient = new GoogleApiClient
-                .Builder(this)
-                .addApi(Places.GEO_DATA_API)
-                .addApi(Places.PLACE_DETECTION_API)
-                .addConnectionCallbacks(MapPickerActivity.this)
-                .addOnConnectionFailedListener(MapPickerActivity.this)
-                .build();
-        */
 
         ImageButton imageButton = (ImageButton)findViewById(R.id.closeImageButton);
         imageButton.setOnClickListener(new View.OnClickListener() {
@@ -81,7 +59,6 @@ public class MapPickerActivity extends AppCompatActivity implements OnMapReadyCa
             }
         }
 
-
         setUpMapIfNeeded();
         Button selectButton = (Button) findViewById(R.id.useLocationButton);
         selectButton.setOnClickListener(new View.OnClickListener() {
@@ -90,9 +67,9 @@ public class MapPickerActivity extends AppCompatActivity implements OnMapReadyCa
                 if (mLastLatLng != null) {
                     // todo: pass a bundle of latlng to last thinger
                     Log.i(MainActivity.APP_TAG, "Setting selected lat/lng to " + mLastLatLng.toString());
-                        Intent output = new Intent();
-                        output.putExtra(MainActivity.EXTRA_TAG_LAT, mLastLatLng.latitude);
-                        output.putExtra(MainActivity.EXTRA_TAG_LNG, mLastLatLng.longitude);
+                    Intent output = new Intent();
+                    output.putExtra(MainActivity.EXTRA_TAG_LAT, mLastLatLng.latitude);
+                    output.putExtra(MainActivity.EXTRA_TAG_LNG, mLastLatLng.longitude);
                     setResult(RESULT_OK, output);
                     finish();
                 }
@@ -113,9 +90,27 @@ public class MapPickerActivity extends AppCompatActivity implements OnMapReadyCa
         mapFragment.getMapAsync(this);
     }
 
+    private void geoCode(LatLng latLng) {
+        if (mGeocoder == null) {
+            mGeocoder = new Geocoder(this, Locale.CANADA);
+        }
+
+        try {
+            List<Address> addresses = mGeocoder.getFromLocation(mLastLatLng.latitude, mLastLatLng.longitude,1);
+            if (addresses.size() > 0) {
+                String nearAddress = addresses.get(0).getAddressLine(0);
+                TextView nearAddressTextView = (TextView) findViewById(R.id.detectedAddressTextView);
+                nearAddressTextView.setText(nearAddress);
+
+                TextView snowZoneLetterTextView = (TextView) findViewById(R.id.snowZoneLetterTextView);
+                snowZoneLetterTextView.setTextSize(12.0F);
+                snowZoneLetterTextView.setText("Will be provided after tapping \"Use This Location.\"");
+            }
+        } catch (IOException e) {}
+    }
+
     @Override
     public void onMapReady(GoogleMap map) {
-        // Add a marker in Sydney, Australia, and move the camera.
         mMap = map;
 
         if (mLastLatLng == null) {
@@ -126,8 +121,7 @@ public class MapPickerActivity extends AppCompatActivity implements OnMapReadyCa
         }
 
         map.animateCamera(CameraUpdateFactory.newLatLngZoom(mLastLatLng, 18.0F));
-
-        requestWithLatLng(mLastLatLng.latitude, mLastLatLng.longitude, getStoredUID(), getApplicationContext());
+        geoCode(mLastLatLng);
 
         mMap.setOnCameraChangeListener(new GoogleMap.OnCameraChangeListener() {
             @Override
@@ -149,87 +143,11 @@ public class MapPickerActivity extends AppCompatActivity implements OnMapReadyCa
                 float distanceInMeters = newLocation.distanceTo(lastLocation);
                 if (distanceInMeters > 15) {
                     // save to geocode
+                    geoCode(mLastLatLng);
                     Log.i(MainActivity.APP_TAG, "Distance: " + distanceInMeters + ", Center position: " + cameraPosition.target.toString());
-                    requestWithLatLng(newLocation.getLatitude(), newLocation.getLongitude(), getStoredUID(), getApplicationContext());
                 }
             }
         });
-    }
-
-    public String getStoredUID() {
-        SharedPreferences sharedPref = MapPickerActivity.this.getPreferences(Context.MODE_PRIVATE);
-        String storedUid = sharedPref.getString(MainActivity.PREF_TAG_UID,null);
-        if (storedUid == null) {
-            storedUid = UUID.randomUUID().toString();
-            SharedPreferences.Editor editor = sharedPref.edit();
-            editor.putString(MainActivity.PREF_TAG_UID, storedUid);
-            editor.commit();
-        }
-
-        return storedUid;
-    }
-
-    public void requestWithLatLng(double lat, double lng, String uid, Context context) {
-        // Instantiate the RequestQueue.
-        RequestQueue queue = Volley.newRequestQueue(context);
-
-        // handle requests nicer than this... but for now, this will do.
-        String url = MainActivity.API_URL_GET_ZONE;
-        url += "?" + MainActivity.URL_PARAM_LAT + "=" + Double.toString(lat);
-        url += "&" + MainActivity.URL_PARAM_LNG + "=" + Double.toString(lng);
-        url += "&" + MainActivity.PREF_TAG_UID + "=" + uid;
-
-        // Request a string response from the provided URL.
-        StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {
-            @Override
-            public void onResponse(String response) {
-//                ProgressBar progressBar = (ProgressBar) findViewById(R.id.progressBar);
-//                progressBar.setVisibility(View.GONE);
-                makeSnowZoneFromJSON(response);
-            }
-        }, new Response.ErrorListener() {
-            @Override
-            public void onErrorResponse(VolleyError error) {
-                Log.e(MainActivity.APP_TAG, "Error retrieving snow zone info: " + error.getLocalizedMessage());
-            }
-        });
-
-        queue.add(stringRequest);
-    }
-
-    public void makeSnowZoneFromJSON(String jsonString) {
-        JSONObject result;
-        JSONArray zones;
-        JSONObject zone;
-
-        try {
-            result = new JSONObject(jsonString);
-            zones = result.getJSONArray(MainActivity.JSON_KEY_ROOT);
-            zone = zones.getJSONObject(0) ;
-
-            if (zone != null) {
-                snowZone = new SnowZone(zone);
-                populateFieldsWithSnowZone(snowZone);
-            }
-        } catch (JSONException e) {
-            Log.e(MainActivity.APP_TAG, "Error parsing json: " + e.getLocalizedMessage());
-        }
-    }
-
-    public void populateFieldsWithSnowZone(SnowZone snowZone) {
-        Log.i(MainActivity.APP_TAG, "Zone letter: " + snowZone.snowZoneLetter + ", near Address: " + snowZone.nearAddress);
-        TextView nearAddressTextView = (TextView) findViewById(R.id.detectedAddressTextView);
-        TextView snowZoneLetterTextView = (TextView) findViewById(R.id.snowZoneLetterTextView);
-
-        if (snowZone.snowZoneLetter.length() > 10) {
-            snowZoneLetterTextView.setTextSize(12.0F);
-        } else {
-            snowZoneLetterTextView.setTextSize(24.0F);
-        }
-
-        snowZoneLetterTextView.setText(snowZone.snowZoneLetter);
-        nearAddressTextView.setText(snowZone.nearAddress);
-
     }
 
     @Override
