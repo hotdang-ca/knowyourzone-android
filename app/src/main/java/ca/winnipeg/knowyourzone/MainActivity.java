@@ -23,6 +23,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -36,8 +37,12 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import ca.winnipeg.knowyourzone.classes.FlipAnimation;
@@ -52,8 +57,9 @@ public class MainActivity extends AppCompatActivity {
     public static final String LOCATION_FOUND = "Location Found!";
     public static final String NO_SNOW_ZONE_FOUND = "No valid zone letter found yet.";
 
-    public static final String API_URL_PARKING_BAN_STATUS = "http://cis.hotdang.ca/snowzone_in_effect.php";
-    public static final String API_URL_GET_ZONE = "http://cis.hotdang.ca/cisproxy_getter.php";
+    public static final String API_URL_PARKING_BAN_STATUS = "https://cis.hotdang.ca/snowzone_in_effect.php";
+    public static final String API_URL_GET_ZONE = "https://cis.hotdang.ca/cisproxy_getter.php";
+
     public static final String URL_PARAM_LAT = "lat";
     public static final String URL_PARAM_LNG = "lon";
 
@@ -141,7 +147,7 @@ public class MainActivity extends AppCompatActivity {
 
     public String getStoredUID() {
         SharedPreferences sharedPref = MainActivity.this.getPreferences(Context.MODE_PRIVATE);
-        String storedUid = sharedPref.getString(PREF_TAG_UID,null);
+        String storedUid = sharedPref.getString(PREF_TAG_UID, null);
         if (storedUid == null) {
             storedUid = UUID.randomUUID().toString();
             SharedPreferences.Editor editor = sharedPref.edit();
@@ -315,24 +321,16 @@ public class MainActivity extends AppCompatActivity {
         queue.add(stringRequest);
     }
 
-    public void requestWithLatLng(String lat, String lng, String uid, Context context) {
-        // don't need location anymore
-        // Remove the listener you previously added
-        if (zoneLocationListener != null) {
-            locationManager.removeUpdates(zoneLocationListener);
-        }
+    public void parseCityHtml(final String response, Context context) {
+        String url = "https://cis.hotdang.ca/cisproxy_getter.dev.php";
+        // TODO: add the string response
 
-        // Instantiate the RequestQueue.
         RequestQueue queue = Volley.newRequestQueue(context);
 
-        // handle requests nicer than this... but for now, this will do.
-        String url = API_URL_GET_ZONE;
-        url += "?" + URL_PARAM_LAT + "=" + lat;
-        url += "&" + URL_PARAM_LNG + "=" + lng;
-        url += "&" + PREF_TAG_UID + "=" + uid;
+        StringRequest stringRequest = new StringRequest(
+                Request.Method.POST, url,
+                new Response.Listener<String>() {
 
-        // Request a string response from the provided URL.
-        StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {
             @Override
             public void onResponse(String response) {
                 ProgressBar progressBar = (ProgressBar) findViewById(R.id.progressBar);
@@ -344,7 +342,55 @@ public class MainActivity extends AppCompatActivity {
             public void onErrorResponse(VolleyError error) {
                 Log.e(APP_TAG, "Error retrieving snow zone info: " + error.getLocalizedMessage());
             }
-        });
+        }) {
+            @Override
+            protected Map<String, String> getParams() throws AuthFailureError {
+                Map<String,String> params = new HashMap<String,String>();
+                try {
+                    params.put("prefetched_data", URLEncoder.encode(response, "UTF-8"));
+                    params.put("table_index", "9");
+                } catch (UnsupportedEncodingException e) {
+                    params.put("prefetched_data", response);
+                }
+                return params;
+            }
+        };
+
+        queue.add(stringRequest);
+    }
+    public void requestWithLatLng(String lat, String lng, String uid, final Context context) {
+        // don't need location anymore, Remove the listener you previously added
+        if (zoneLocationListener != null) {
+            locationManager.removeUpdates(zoneLocationListener);
+        }
+
+        // Instantiate the RequestQueue.
+        RequestQueue queue = Volley.newRequestQueue(context);
+        String url = String.format("http://cms00asa1.winnipeg.ca/AddressInfo.jsp?js=y&lat=%s&lon=%s",
+                lat,
+                lng);
+
+        // Request a string response from the provided URL.
+        StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {
+            @Override
+            public void onResponse(String cityResponse) {
+
+                parseCityHtml(cityResponse, context);
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Log.e(APP_TAG, "Error retrieving snow zone info: " + error.getLocalizedMessage());
+            }
+        }) {
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<String, String>();
+                headers.put("User-Agent", "KnowYourZone/9");
+
+                return headers;
+            }
+        };
 
         queue.add(stringRequest);
     }
