@@ -5,7 +5,6 @@ import org.json.JSONObject;
 
 import java.io.Serializable;
 
-import ca.winnipeg.knowyourzone.MainActivity;
 /**
  * Created by jperih on 2015-11-28.
  */
@@ -26,6 +25,8 @@ public class SnowZone implements Serializable {
 
 
     public SnowZone(JSONObject snowZoneJsonObject) {
+
+
         try {
             this.insectMgmtZone = snowZoneJsonObject.getString("insectMgmtZone");
         } catch (JSONException e) {

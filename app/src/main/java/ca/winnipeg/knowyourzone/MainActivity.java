@@ -448,6 +448,7 @@ public class MainActivity extends AppCompatActivity {
     public void displayZoneLetter(SnowZone zone) {
         final TextView txtZoneLetter = (TextView)findViewById(R.id.zoneLetterTextView);
         final TextView txtZoneCaption = (TextView)findViewById(R.id.yourSnowZoneIsLabel);
+        final TextView txtYourSnowZoneIs = (TextView)findViewById(R.id.yourSnowZoneIsLabel);
 
         boolean isSummer = mCurrentMode == SUMMER_MODE;
 
@@ -460,26 +461,26 @@ public class MainActivity extends AppCompatActivity {
             txtZoneLetter.setText(isSummer ? zone.insectMgmtZone : zone.snowZoneLetter);
             txtZoneCaption.setText(isSummer ? "Your Insect Management Zone Is..." : "Your Snow Zone Is...");
 
-            int color = isSummer ? R.color.black : R.color.white;
-
-            txtZoneLetter.setTextColor(getResources().getColor(color));
-            txtZoneCaption.setTextColor(getResources().getColor(color));
-
             findViewById(R.id.detailsButton).setVisibility(View.VISIBLE);
             findViewById(R.id.refineButton).setVisibility(View.VISIBLE);
         }
 
         if (txtZoneLetter.length() > 20) {
-            findViewById(R.id.yourSnowZoneIsLabel).setVisibility(View.GONE);
+            txtYourSnowZoneIs.setVisibility(View.GONE);
             txtZoneLetter.setTextSize(14.0F);
         } else {
-            findViewById(R.id.yourSnowZoneIsLabel).setVisibility(View.VISIBLE);
+            txtYourSnowZoneIs.setVisibility(View.VISIBLE);
             txtZoneLetter.setTextSize(120.0F);
         }
 
+        int color = isSummer ? R.color.black : R.color.white;
+        txtZoneLetter.setTextColor(getResources().getColor(color));
+        txtZoneCaption.setTextColor(getResources().getColor(color));
+        txtYourSnowZoneIs.setTextColor(getResources().getColor(color));
+
+
         findViewById(R.id.detailsButton).setVisibility(View.VISIBLE);
         findViewById(R.id.refineButton).setVisibility(View.VISIBLE);
-
     }
 
     public void populateFieldWithParkingBanString(String jsonString) {
@@ -553,10 +554,10 @@ public class MainActivity extends AppCompatActivity {
     private void populateFieldsWithSnowZone(final SnowZone zone) {
 
         boolean isSummer = mCurrentMode == SUMMER_MODE;
-        int color = isSummer ? R.color.black : R.color.white;
 
         TextView addressTextView = (TextView)findViewById(R.id.addressTextView);
         TextView communityTextView = (TextView)findViewById(R.id.communityTextField);
+
         TextView wasteDayTextView = (TextView)findViewById(R.id.wasteCollectionDayTextView);
         TextView wasteLocationTextView = (TextView)findViewById(R.id.wasteCollectionLocationTextView);
         TextView zoningTextView = (TextView) findViewById(R.id.zoningTextView);
@@ -565,10 +566,6 @@ public class MainActivity extends AppCompatActivity {
         TextView councellorNameTextView = (TextView) findViewById(R.id.councellorNameTextView);
         TextView plowScheduleTextView = (TextView) findViewById(R.id.plowScheduleTextView);
 
-        // set the colors
-        addressTextView.setTextColor(getResources().getColor(color));
-        communityTextView.setTextColor(getResources().getColor(color));
-        
 
         Button councillorPhoneButton = (Button)findViewById(R.id.phoneNumberButton);
         Button councillorUrlButton = (Button) findViewById(R.id.websiteButton);
@@ -608,7 +605,7 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
-            councillorUrlButton.setVisibility(View.VISIBLE);
+            councillorUrlButton.setVisibility(View.GONE);
             councillorUrlButton.setText("Visit Website");
             councillorUrlButton.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -643,6 +640,11 @@ public class MainActivity extends AppCompatActivity {
             }
 
         }
+
+        int color = isSummer ? R.color.black : R.color.white;
+        addressTextView.setTextColor(getResources().getColor(color));
+        communityTextView.setTextColor(getResources().getColor(color));
+
     }
 
     private class ZoneLocationListener implements LocationListener {
