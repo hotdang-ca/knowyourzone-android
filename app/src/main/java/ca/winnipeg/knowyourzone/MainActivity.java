@@ -20,6 +20,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -66,12 +67,15 @@ public class MainActivity extends AppCompatActivity {
     public static final String CURRENT_BAN = "currentBan";
     public static final String JSON_KEY_ROOT = "zone";
     public static final String STORAGE_KEY = "SnowZones";
+
     public static final String PERMISSION_FINE_LOCATION = "android.permission.ACCESS_FINE_LOCATION";
 
     public static final String APP_TAG = "KnowYourZone";
     public static final String PREF_TAG_UID = "uid";
     public static final String PREF_TAG_LAST_LAT = "lat";
     public static final String PREF_TAG_LAST_LNG = "lng";
+    public static final String PREF_TAG_MODE = "mode";
+
     public static final String EXTRA_TAG_LAT = "lat";
     public static final String EXTRA_TAG_LNG = "lng";
     public static final String SNOW_ZONE_DISCLAIMER = "This app is meant to find your City of Winnipeg Snow Zone letter, as well as some other details. \n\nThe detected \"Snow Zone\" is based on geographic location data provided by your cellular device, and is only as accurate as that data provides. To properly determine your zone, you may need to Refresh, Refine, or confirm your address.\n\nWritten in Winnipeg by:\nJames Robert Perih\nHot Dang Interactive\nhttp://cis.hotdang.ca/";
@@ -83,9 +87,13 @@ public class MainActivity extends AppCompatActivity {
     String uid;
     LocationManager locationManager;
     ZoneLocationListener zoneLocationListener;
+    Integer mCurrentMode;
 
     public static final int MAP_REQUEST_CODE = 100;
     public static final int PERMISSIONS_REQUEST_FINE_LOCATION = 101;
+
+    public static final int WINTER_MODE = 103;
+    public static final int SUMMER_MODE = 102;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -93,6 +101,9 @@ public class MainActivity extends AppCompatActivity {
 
         Fabric.with(this, new Crashlytics());
         setContentView(R.layout.activity_main);
+
+        getMode();
+        setBackgroundForMode(mCurrentMode);
 
         Toolbar toolbar = (Toolbar)findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -113,6 +124,33 @@ public class MainActivity extends AppCompatActivity {
         showMapPicker();
     }
 
+    public void setBackgroundForMode(Integer mode) {
+        RelativeLayout rootLayout = (RelativeLayout) findViewById(R.id.main_activity_root);
+        if (rootLayout != null) {
+            rootLayout.setBackgroundResource(mode == SUMMER_MODE ? R.drawable.green_bg : R.drawable.background);
+        }
+    }
+
+    public void onSummerClicked(View view) {
+        mCurrentMode = SUMMER_MODE;
+        putMode(mCurrentMode);
+        setBackgroundForMode(mCurrentMode);
+
+        if (snowZone != null) {
+            displayZoneLetter(snowZone);
+        }
+    }
+
+    public void onWinterClicked(View view) {
+        mCurrentMode = WINTER_MODE;
+        putMode(mCurrentMode);
+        setBackgroundForMode(mCurrentMode);
+
+        if (snowZone != null) {
+            displayZoneLetter(snowZone);
+        }
+    }
+
     private void flipCard() {
         View rootLayout = (View) findViewById(R.id.layout_container);
         View front = (View) findViewById(R.id.zone_layout);
@@ -124,6 +162,19 @@ public class MainActivity extends AppCompatActivity {
             flipAnimation.reverse();
         }
         rootLayout.startAnimation(flipAnimation);
+    }
+
+    private void getMode() {
+        SharedPreferences sharedPref = MainActivity.this.getPreferences(Context.MODE_PRIVATE);
+        int mode = (int)sharedPref.getInt(PREF_TAG_MODE, WINTER_MODE);
+        mCurrentMode = mode;
+    }
+
+    private void putMode(Integer mode) {
+        SharedPreferences sharedPref = MainActivity.this.getPreferences(Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = sharedPref.edit();
+        editor.putInt(PREF_TAG_MODE, mCurrentMode);
+        editor.commit();
     }
 
     private void getLastLatLong() {
@@ -374,7 +425,6 @@ public class MainActivity extends AppCompatActivity {
         StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {
             @Override
             public void onResponse(String cityResponse) {
-
                 parseCityHtml(cityResponse, context);
             }
         }, new Response.ErrorListener() {
@@ -397,6 +447,10 @@ public class MainActivity extends AppCompatActivity {
 
     public void displayZoneLetter(SnowZone zone) {
         final TextView txtZoneLetter = (TextView)findViewById(R.id.zoneLetterTextView);
+        final TextView txtZoneCaption = (TextView)findViewById(R.id.yourSnowZoneIsLabel);
+        final TextView txtYourSnowZoneIs = (TextView)findViewById(R.id.yourSnowZoneIsLabel);
+
+        boolean isSummer = mCurrentMode == SUMMER_MODE;
 
         if (snowZone == null) {
             txtZoneLetter.setText("");
@@ -404,22 +458,29 @@ public class MainActivity extends AppCompatActivity {
             findViewById(R.id.refineButton).setVisibility(View.GONE);
 
         } else {
-            txtZoneLetter.setText(zone.snowZoneLetter);
+            txtZoneLetter.setText(isSummer ? zone.insectMgmtZone : zone.snowZoneLetter);
+            txtZoneCaption.setText(isSummer ? "Your Insect Management Zone Is..." : "Your Snow Zone Is...");
+
             findViewById(R.id.detailsButton).setVisibility(View.VISIBLE);
             findViewById(R.id.refineButton).setVisibility(View.VISIBLE);
         }
 
         if (txtZoneLetter.length() > 20) {
-            findViewById(R.id.yourSnowZoneIsLabel).setVisibility(View.GONE);
+            txtYourSnowZoneIs.setVisibility(View.GONE);
             txtZoneLetter.setTextSize(14.0F);
         } else {
-            findViewById(R.id.yourSnowZoneIsLabel).setVisibility(View.VISIBLE);
+            txtYourSnowZoneIs.setVisibility(View.VISIBLE);
             txtZoneLetter.setTextSize(120.0F);
         }
 
+        int color = isSummer ? R.color.black : R.color.white;
+        txtZoneLetter.setTextColor(getResources().getColor(color));
+        txtZoneCaption.setTextColor(getResources().getColor(color));
+        txtYourSnowZoneIs.setTextColor(getResources().getColor(color));
+
+
         findViewById(R.id.detailsButton).setVisibility(View.VISIBLE);
         findViewById(R.id.refineButton).setVisibility(View.VISIBLE);
-
     }
 
     public void populateFieldWithParkingBanString(String jsonString) {
@@ -492,8 +553,11 @@ public class MainActivity extends AppCompatActivity {
 
     private void populateFieldsWithSnowZone(final SnowZone zone) {
 
+        boolean isSummer = mCurrentMode == SUMMER_MODE;
+
         TextView addressTextView = (TextView)findViewById(R.id.addressTextView);
         TextView communityTextView = (TextView)findViewById(R.id.communityTextField);
+
         TextView wasteDayTextView = (TextView)findViewById(R.id.wasteCollectionDayTextView);
         TextView wasteLocationTextView = (TextView)findViewById(R.id.wasteCollectionLocationTextView);
         TextView zoningTextView = (TextView) findViewById(R.id.zoningTextView);
@@ -501,6 +565,7 @@ public class MainActivity extends AppCompatActivity {
         TextView electoralWardTextView = (TextView) findViewById(R.id.electoralWardNameTextView);
         TextView councellorNameTextView = (TextView) findViewById(R.id.councellorNameTextView);
         TextView plowScheduleTextView = (TextView) findViewById(R.id.plowScheduleTextView);
+
 
         Button councillorPhoneButton = (Button)findViewById(R.id.phoneNumberButton);
         Button councillorUrlButton = (Button) findViewById(R.id.websiteButton);
@@ -540,7 +605,7 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
-            councillorUrlButton.setVisibility(View.VISIBLE);
+            councillorUrlButton.setVisibility(View.GONE);
             councillorUrlButton.setText("Visit Website");
             councillorUrlButton.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -575,6 +640,11 @@ public class MainActivity extends AppCompatActivity {
             }
 
         }
+
+        int color = isSummer ? R.color.black : R.color.white;
+        addressTextView.setTextColor(getResources().getColor(color));
+        communityTextView.setTextColor(getResources().getColor(color));
+
     }
 
     private class ZoneLocationListener implements LocationListener {
