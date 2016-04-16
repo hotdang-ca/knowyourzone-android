@@ -5,6 +5,7 @@ import org.json.JSONObject;
 
 import java.io.Serializable;
 
+import ca.winnipeg.knowyourzone.MainActivity;
 /**
  * Created by jperih on 2015-11-28.
  */
@@ -21,9 +22,15 @@ public class SnowZone implements Serializable {
     public String pickupLocation;
     public String garbageDay;
     public String plowSchedule;
+    public String insectMgmtZone;
 
 
     public SnowZone(JSONObject snowZoneJsonObject) {
+        try {
+            this.insectMgmtZone = snowZoneJsonObject.getString("insectMgmtZone");
+        } catch (JSONException e) {
+            this.insectMgmtZone = "";
+        }
 
         try {
             this.snowZoneLetter = snowZoneJsonObject.getString("snowZone");
@@ -102,7 +109,7 @@ public class SnowZone implements Serializable {
     }
 
     public String shareText() {
-        return "I found my Winnipeg Snow Zone Letter: "
+        return "I found my Winnipeg Zone Letter: "
                 + this.snowZoneLetter
                 + ". \n\nI used the KnowYourZone App, for Android and iOS, powered by Hot Dang Interactive Media.\nFor More information, visit http://cis.hotdang.ca/";
     }
